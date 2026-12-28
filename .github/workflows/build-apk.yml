@@ -124,14 +124,15 @@ jobs:
           import sys
           path = sys.argv[1]
           with open(path, "r", encoding="utf-8") as f:
-              text = f.read()
-          text = text.replace(r"Regex(\"\[ACTION:([^\]]+)\]\")", r"Regex(\"\\[ACTION:([^\\]]+)\\]\")")
-          text = text.replace("Regex(\"\\[ACTION:([^\\]]+)\\]\")", "Regex(\"\\\\[ACTION:([^\\\\]]+)\\\\]\")")
-          text = text.replace("Regex(\"\\[", "Regex(\"\\\\[")
-          text = text.replace("\\])", "\\\\])")
-          text = text.replace("\\]", "\\\\]")
+              lines = f.readlines()
+          new_lines = []
+          for line in lines:
+              if "val actionRegex =" in line:
+                  new_lines.append("        val actionRegex = Regex(\"\"\"\\[ACTION:([^\\]]+)\\]\"\"\")\n")
+              else:
+                  new_lines.append(line)
           with open(path, "w", encoding="utf-8") as f:
-              f.write(text)
+              f.writelines(new_lines)
           ' "$FILE"
 
       - name: Setup Gradle 8.5
