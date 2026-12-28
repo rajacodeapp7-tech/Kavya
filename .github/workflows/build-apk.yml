@@ -29,6 +29,20 @@ jobs:
             echo "No .zip file found, checking existing folders..."
           fi
 
+      - name: Fix AndroidManifest.xml
+        run: |
+          MANIFEST=$(find . -name "AndroidManifest.xml" | head -n 1)
+          python3 -c '
+          import re, sys
+          path = sys.argv[1]
+          with open(path, "r", encoding="utf-8") as f:
+              text = f.read()
+          text = re.sub(r"<intent-filter>\s*</intent-filter>", "", text)
+          text = text.replace("<action android:name=\"android.service.voice.VoiceInteractionService\" />", "<action android:name=\"android.service.voice.VoiceInteractionService\" />")
+          with open(path, "w", encoding="utf-8") as f:
+              f.write(text)
+          ' "$MANIFEST"
+
       - name: Setup Gradle 8.5
         uses: gradle/actions/setup-gradle@v3
         with:
